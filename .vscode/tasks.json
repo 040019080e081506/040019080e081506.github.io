@@ -1,27 +1,116 @@
 {
   "version": "2.0.0",
+  "linux": {
+    "options": {
+      "env": {
+        "PATH": "${env:HOME}/.local/share/fnm/aliases/default/bin:${env:PATH}"
+      }
+    }
+  },
   "tasks": [
     {
       "label": "Install dependencies",
-      "type": "shell",
-      "command": "npm ci",
-      "problemMatcher": []
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "ci"
+      ],
+      "problemMatcher": [],
+      "windows": {
+        "command": "npm.cmd"
+      }
     },
     {
       "label": "Next.js build",
-      "type": "shell",
-      "command": "npm run build",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "build"
+      ],
       "problemMatcher": [],
-      "group": {
-        "kind": "build",
-        "isDefault": true
+      "windows": {
+        "command": "npm.cmd"
       }
     },
     {
       "label": "ESLint",
-      "type": "shell",
-      "command": "npm run lint",
-      "problemMatcher": []
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "lint"
+      ],
+      "problemMatcher": [],
+      "windows": {
+        "command": "npm.cmd"
+      }
+    },
+    {
+      "label": "Blog: Check & Build",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "check"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "windows": {
+        "command": "npm.cmd"
+      }
+    },
+    {
+      "label": "Blog: New Draft",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "post:new",
+        "--",
+        "${input:lang}",
+        "${input:slug}"
+      ],
+      "problemMatcher": [],
+      "windows": {
+        "command": "npm.cmd"
+      }
+    },
+    {
+      "label": "Blog: Mark Ready",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "post:ready",
+        "--",
+        "${input:lang}",
+        "${input:slug}"
+      ],
+      "problemMatcher": [],
+      "windows": {
+        "command": "npm.cmd"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "lang",
+      "type": "pickString",
+      "description": "언어",
+      "options": [
+        "ko",
+        "en"
+      ],
+      "default": "ko"
+    },
+    {
+      "id": "slug",
+      "type": "promptString",
+      "description": "글 주소에 쓸 영문 소문자, 숫자, 하이픈 (예: real-analysis)"
     }
   ]
 }

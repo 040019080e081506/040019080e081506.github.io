@@ -3,11 +3,14 @@
   "version": "0.2.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true})\" && next build",
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postbuild": "node scripts/check-export.mjs"
+    "postbuild": "node scripts/check-export.mjs",
+    "check": "npm run lint && npm run build",
+    "post:new": "node scripts/post.mjs new",
+    "post:ready": "node scripts/post.mjs ready"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",

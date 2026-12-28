@@ -9,8 +9,8 @@ export const metadata = {
 }
 
 export default function BlogIndexPage() {
-  const posts = getAllBlogPosts().map(({ title, summary, tags, slug, lang, date }) =>
-    ({ title, summary, tags, slug, lang, date })
+  const posts = getAllBlogPosts({ drafts: true }).map(({ title, summary, tags, slug, lang, date, status }) =>
+    ({ title, summary, tags, slug, lang, date, status })
   )
 
   return (

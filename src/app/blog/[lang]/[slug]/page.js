@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { getAllBlogPosts, getBlogPost } from '@/lib/markdown'
 
 export function generateStaticParams() {
-  return getAllBlogPosts().map((post) => ({
+  return getAllBlogPosts({ drafts: true }).map((post) => ({
     lang: post.lang,
     slug: post.slug,
   }))
@@ -57,6 +57,7 @@ export default async function BlogPostPage({ params }) {
                 <span className="px-2 py-0.5 rounded bg-zinc-900 text-white uppercase text-[10px]">
                   {post.lang}
                 </span>
+                {post.status === 'draft' && <strong className="text-amber-800">DRAFT</strong>}
                 <span className="text-muted">{post.date}</span>
               </div>
 

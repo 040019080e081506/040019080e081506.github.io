@@ -85,53 +85,45 @@ function postDate(value) {
   return value ? String(value).slice(0, 10) : ''
 }
 
-export function getBlogPostsByLang(lang) {
-  const langDir = path.join(BLOG_DIR, lang)
-  return readMarkdownFiles(langDir)
-    .map((fileName) => {
-      const slug = fileName.replace(/\.md$/, '')
-      const raw = fs.readFileSync(path.join(langDir, fileName), 'utf8')
-      const { data, content } = matter(raw)
-      return {
-        slug,
-        lang: data.lang || lang,
-        title: data.title || slug,
-        date: postDate(data.date),
-        summary: data.summary || '',
-        tags: Array.isArray(data.tags) ? uniqueTags(data.tags) : [],
-        translationSlug: data.translationSlug || null,
-        status: data.status || 'published',
-        content,
-      }
-    })
-    .filter((post) => post.status === 'published')
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug.localeCompare(b.slug)))
-}
-
-export function getAllBlogPosts() {
-  const all = [...getBlogPostsByLang('ko'), ...getBlogPostsByLang('en')]
-  return all.sort((a, b) =>
-    a.date < b.date ? 1 : a.date > b.date ? -1 : `${a.lang}/${a.slug}`.localeCompare(`${b.lang}/${b.slug}`)
-  )
-}
-
-export async function getBlogPost(lang, slug) {
-  if (lang !== 'ko' && lang !== 'en') return null
-  const filePath = path.join(BLOG_DIR, lang, `${slug}.md`)
-  if (!fs.existsSync(filePath)) return null
-  const raw = fs.readFileSync(filePath, 'utf8')
-  const { data, content } = matter(raw)
-  if (data.status && data.status !== 'published') return null
-  const html = await renderMarkdownToHtml(content)
+// Opt in only on the blog preview. Feeds and the sitemap always use public posts.
+function readPost(lang, slug, preview) {
+  if (!['ko', 'en'].includes(lang) || !slug || /[/\\]/.test(slug) || slug.endsWith('.draft')) return null
+  const base = path.join(BLOG_DIR, lang, slug)
+  const local = !fs.existsSync(base + '.md')
+  if (local && !preview) return null
+  const file = base + (local ? '.draft.md' : '.md')
+  if (!fs.existsSync(file)) return null
+  const { data, content } = matter(fs.readFileSync(file, 'utf8'))
+  const status = local ? 'draft' : data.status || 'published'
+  if (status !== 'published' && !(preview && status === 'draft')) return null
   return {
-    slug,
-    lang: data.lang || lang,
+    slug, lang, status, content,
     title: data.title || slug,
     date: postDate(data.date),
     summary: data.summary || '',
     tags: Array.isArray(data.tags) ? uniqueTags(data.tags) : [],
     translationSlug: data.translationSlug || null,
-    status: data.status || 'published',
-    html,
   }
+}
+
+export function getBlogPostsByLang(lang, { drafts = false } = {}) {
+  const preview = drafts && process.env.NODE_ENV === 'development'
+  const slugs = new Set(readMarkdownFiles(path.join(BLOG_DIR, lang))
+    .filter(name => preview || !name.endsWith('.draft.md'))
+    .map(name => name.replace(/(?:\.draft)?\.md$/, '')))
+  return [...slugs].map(slug => readPost(lang, slug, preview)).filter(Boolean)
+    .sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
+}
+
+export function getAllBlogPosts(options) {
+  const all = [...getBlogPostsByLang('ko', options), ...getBlogPostsByLang('en', options)]
+  return all.sort((a, b) => b.date.localeCompare(a.date) ||
+    (a.lang + '/' + a.slug).localeCompare(b.lang + '/' + b.slug))
+}
+
+export async function getBlogPost(lang, slug) {
+  const post = readPost(lang, slug, process.env.NODE_ENV === 'development')
+  if (!post) return null
+  const { content, ...metadata } = post
+  return { ...metadata, html: await renderMarkdownToHtml(content) }
 }

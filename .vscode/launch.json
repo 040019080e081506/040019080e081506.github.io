@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Next.js 개발 서버",
+      "name": "Blog · 로컬 미리보기",
       "type": "node",
       "request": "launch",
       "program": "${workspaceFolder}/node_modules/next/dist/bin/next",
@@ -18,12 +18,18 @@
       "outputCapture": "std",
       "serverReadyAction": {
         "pattern": "Ready in",
-        "uriFormat": "http://127.0.0.1:3000",
+        "uriFormat": "http://127.0.0.1:3000/blog/",
         "action": "openExternally"
       },
       "skipFiles": [
         "<node_internals>/**"
-      ]
+      ],
+      "linux": {
+        "runtimeExecutable": "${workspaceFolder}/scripts/with-node",
+        "runtimeArgs": [
+          "node"
+        ]
+      }
     }
   ]
 }

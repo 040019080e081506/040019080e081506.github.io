@@ -73,7 +73,7 @@ function Archive({ posts, params = new URLSearchParams() }) {
         {results.map(post => (
           <article key={post.lang + post.slug} lang={post.lang} className="panel-body">
             <Link href={`/blog/${post.lang}/${post.slug}/`} className="group block">
-              <span className="font-mono text-xs text-muted">{post.date} · {post.lang.toUpperCase()}</span>
+              <span className="font-mono text-xs text-muted">{post.status === 'draft' && <strong className="text-amber-800">DRAFT · </strong>}{post.date} · {post.lang.toUpperCase()}</span>
               <h2 className="mt-2 text-lg font-semibold group-hover:underline underline-offset-4">{post.title}</h2>
               {post.summary && <p className="mt-2 text-sm leading-relaxed text-muted">{post.summary}</p>}
             </Link>

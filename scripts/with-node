@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Use the project's Node major even when started outside a login shell.
+set -eu
+cd "$(dirname "$0")/.."
+major=$(tr -d '[:space:]' < .nvmrc)
+[[ $major =~ ^[0-9]+$ ]] || { echo 'Expected a Node major in .nvmrc' >&2; exit 1; }
+
+if [[ $(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || true) == "$major" ]] && command -v npm >/dev/null; then
+  exec "$@"
+fi
+
+root=${FNM_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/fnm}
+for bin in "$root/aliases/default/bin" "$root/node-versions/v$major".*/installation/bin; do
+  if [[ -x $bin/node && -x $bin/npm && $("$bin/node" -v) == v"$major".* ]]; then
+    export PATH="$bin:$PATH"
+    exec "$@"
+  fi
+done
+if command -v fnm >/dev/null; then
+  exec fnm exec --using="$major" "$@"
+fi
+echo "Node.js $major and npm required. Run fnm install $major and fnm use $major." >&2
+exit 1
